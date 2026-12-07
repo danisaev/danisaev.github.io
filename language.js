@@ -12,7 +12,7 @@ const translations = {
     hometownLabel: "hometown", hometown: "Lipetsk", basedLabel: "location", based: "Saint Petersburg",
     interestsTitle: "interests", interest1: "software development", interest2: "modern programming languages", interest3: "engineering challenges", interest4: "team projects",
     skillsTitle: "skills", projectsTitle: "projects", sourceLink: "source code on GitHub →", moreProjects: "[ more projects coming soon ]",
-    storyTitle: "The Final Approval", storyDescription: "An interactive comedy about trying to leave work, told in 100 steps.", storyLink: "play in Russian →",
+    buttonGameTitle: "Do Not Press", buttonGameDescription: "A hundred clicks, sharp replies, and a button that changes the rules.", buttonGameLink: "play in Russian →",
     contactsTitle: "get in touch", vkMail: "VK Mail ↗", copyright: "© 2026 Daniil Isaev", navLabel: "Main navigation", languageLabel: "Language",
     photoAlt: "Daniil Isaev", portraitLabel: "Daniil Isaev's photo"
   },
@@ -29,7 +29,7 @@ const translations = {
     hometownLabel: "родной город", hometown: "Липецк", basedLabel: "местонахождение", based: "Санкт-Петербург",
     interestsTitle: "интересы", interest1: "разработка ПО", interest2: "современные языки программирования", interest3: "инженерные задачи", interest4: "командные проекты",
     skillsTitle: "навыки", projectsTitle: "проекты", sourceLink: "исходный код на GitHub →", moreProjects: "[ новые проекты будут появляться здесь ]",
-    storyTitle: "Последнее согласование", storyDescription: "Интерактивная комедия о попытке закончить рабочий день за 100 шагов.", storyLink: "играть →",
+    buttonGameTitle: "Не нажимать", buttonGameDescription: "Сто нажатий, колкие реплики и кнопка, которая меняет правила.", buttonGameLink: "открыть кнопку →",
     contactsTitle: "на связи", vkMail: "Почта VK ↗", copyright: "© 2026 Исаев Даниил", navLabel: "Основная навигация", languageLabel: "Язык",
     photoAlt: "Исаев Даниил", portraitLabel: "Фотография Даниила Исаева"
   }

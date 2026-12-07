@@ -309,6 +309,29 @@ h1 {
   font-size: 14px;
 }
 
+.project-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #ec7966;
+  border-radius: 6px;
+  background: #aa4233;
+  color: #fff3ef;
+  font: 600 13px var(--mono);
+}
+
+.project-button:hover {
+  background: #c34a39;
+  color: #fff3ef;
+  text-decoration: none;
+}
+
+.project-button:focus-visible {
+  outline: 2px solid #ffa18d;
+  outline-offset: 3px;
+}
+
 .tag {
   color: var(--muted);
   font: 11px var(--mono);

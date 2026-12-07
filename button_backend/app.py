@@ -1,14 +1,14 @@
 import os
 from secrets import token_hex
 
-from flask import Flask, g, jsonify, request
+from flask import Flask, g, jsonify, redirect, render_template, request, url_for
 from itsdangerous import BadData, URLSafeSerializer
 
 from .game import LAST_STEP, game_state
 
 
 def create_app(config=None):
-    app = Flask(__name__, static_folder=None)
+    app = Flask(__name__, static_url_path="/button-assets")
     app.config.from_mapping(
         SECRET_KEY=os.environ.get("BUTTON_SECRET_KEY") or token_hex(32),
         MAX_CONTENT_LENGTH=4096,
@@ -21,13 +21,27 @@ def create_app(config=None):
     def state_response(step):
         profile = getattr(g, "button_profile", None)
         state = game_state(step, profile)
+        state["authenticated"] = profile is not None
         state["progress_token"] = progress.dumps(step)
         return jsonify(state)
 
     @app.after_request
     def prevent_response_storage(response):
-        response.headers["Cache-Control"] = "no-store"
+        if request.endpoint != "static":
+            response.headers["Cache-Control"] = "no-store"
         return response
+
+    @app.get("/")
+    def home():
+        return redirect(url_for("button_page"))
+
+    @app.get("/button/")
+    def button_page():
+        return render_template(
+            "button.html",
+            authenticated=getattr(g, "button_profile", None) is not None,
+            login_available="login" in app.view_functions,
+        )
 
     @app.get("/api/button")
     def start_game():

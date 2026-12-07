@@ -5,7 +5,7 @@ import requests
 from authlib.integrations.base_client import OAuthError
 from authlib.integrations.flask_client import OAuth
 from cryptography.fernet import Fernet, InvalidToken
-from flask import g, redirect, session
+from flask import g, redirect, session, url_for
 
 
 def init_yandex(app):
@@ -60,7 +60,7 @@ def init_yandex(app):
         }
         session.clear()
         session["button_profile"] = cipher.encrypt(json.dumps(profile).encode()).decode()
-        return redirect("/api/button")
+        return redirect(url_for("button_page"))
 
     @app.before_request
     def load_profile():

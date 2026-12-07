@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141416">
+  <meta name="description" content="Кнопка сказала «Не нажимать». Посмотрим, насколько её хватит.">
+  <title>Не нажимать</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='button.css') }}">
+  {% if authenticated %}
+  <script src="{{ url_for('static', filename='button.js') }}" defer></script>
+  {% endif %}
+</head>
+<body>
+  <header class="topbar shell">
+    <a class="back" href="https://danisaev.github.io/#projects"><span aria-hidden="true">←</span> На сайт</a>
+    {% if authenticated %}
+    <div class="readout">
+      <span>Нажатия</span>
+      <span id="progress-value">000 / 100</span>
+      <progress id="progress" aria-label="Прогресс" max="100" value="0"></progress>
+    </div>
+    {% endif %}
+  </header>
+
+  <main class="shell">
+    <section class="console{% if not authenticated %} console--guest{% endif %}"
+      {% if authenticated %} id="game" data-start="{{ url_for('start_game') }}" data-press="{{ url_for('press_button') }}" data-page="{{ url_for('button_page') }}"{% endif %}
+      aria-labelledby="page-title">
+      {% if authenticated %}
+      <h1 class="visually-hidden" id="page-title">Не нажимать</h1>
+      <div class="message-area">
+        <p class="message" id="message" role="status">Не нажимать.</p>
+      </div>
+      {% else %}
+      <div class="message-area">
+        <h1 class="message" id="page-title">Не нажимать.</h1>
+      </div>
+      {% endif %}
+
+      <div class="stage">
+        <div class="stage-lines" aria-hidden="true"></div>
+        {% if authenticated %}
+        <button id="trigger" class="trigger" type="button" disabled>
+          <span class="trigger-cap"><span id="trigger-label">Не нажимать</span></span>
+        </button>
+        {% else %}
+        <div class="trigger trigger--display" aria-hidden="true">
+          <span class="trigger-cap"></span>
+        </div>
+        {% endif %}
+        <div class="particles" aria-hidden="true"></div>
+      </div>
+
+      <div class="console-footer">
+        {% if authenticated %}
+        <p class="challenge" id="challenge" role="status" hidden></p>
+        <p class="error" id="error" role="alert" hidden></p>
+        <button id="restart" class="action" type="button" hidden>Начать заново</button>
+        <noscript><p>Для игры включи JavaScript.</p></noscript>
+        {% elif login_available %}
+        <a class="action login" href="{{ url_for('login') }}">Войти через Яндекс ID <span aria-hidden="true">↗</span></a>
+        <p class="login-note">Имя и почта появятся в нескольких репликах кнопки.</p>
+        {% else %}
+        <p class="login-note">Вход пока недоступен.</p>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+</body>
+</html>
