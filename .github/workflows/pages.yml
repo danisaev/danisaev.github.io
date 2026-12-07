@@ -34,6 +34,7 @@ jobs:
           mkdir -p _site
           cp index.html styles.css language.js _site/
           cp -R assets _site/assets
+          cp -R button-story _site/button-story
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4

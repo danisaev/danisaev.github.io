@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172e39">
+  <meta name="description" content="Последнее согласование — интерактивная комедия о том, как трудно закончить рабочий день.">
+  <title>Последнее согласование</title>
+  <link rel="stylesheet" href="story.css">
+  <script type="module" src="story.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <span class="department">Отдел завершения смены</span>
+      <a href="../#projects">← На сайт</a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <h1>Последнее согласование</h1>
+    <p class="objective">Закройте заявку и закончите рабочий день.</p>
+
+    <div class="layout">
+      <section class="ticket" aria-labelledby="scene-title">
+        <div class="ticket-header">
+          <div class="ticket-meta">
+            <span id="chapter-name">Приёмная</span>
+            <label id="progress-label" for="story-progress">Шаг 1 из 100</label>
+          </div>
+          <progress id="story-progress" value="0" max="100"></progress>
+        </div>
+
+        <div class="ticket-body">
+          <h2 id="scene-title" tabindex="-1" aria-describedby="scene-text"></h2>
+          <p id="scene-text" class="scene-text"></p>
+          <p id="scene-reply" class="reply" role="status" hidden></p>
+          <div id="choices" class="choices"></div>
+          <noscript><p>Для истории с кнопками нужен включённый JavaScript.</p></noscript>
+        </div>
+      </section>
+
+      <aside class="itinerary" aria-labelledby="itinerary-title">
+        <h2 id="itinerary-title">Маршрут заявки</h2>
+        <ol id="chapters"></ol>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
