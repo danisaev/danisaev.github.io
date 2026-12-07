@@ -54,4 +54,9 @@ def create_app(config=None):
     def reject_large_request(_error):
         return jsonify(error="request_too_large"), 413
 
+    if os.getenv("YANDEX_CLIENT_ID"):
+        from .yandex import init_yandex
+
+        init_yandex(app)
+
     return app
