@@ -14,13 +14,6 @@
 <body>
   <header class="topbar shell">
     <a class="back" href="https://danisaev.github.io/#projects"><span aria-hidden="true">←</span> На сайт</a>
-    {% if authenticated %}
-    <div class="readout">
-      <span>Нажатия</span>
-      <span id="progress-value">000 / 100</span>
-      <progress id="progress" aria-label="Прогресс" max="100" value="0"></progress>
-    </div>
-    {% endif %}
   </header>
 
   <main class="shell">
@@ -38,25 +31,31 @@
       </div>
       {% endif %}
 
-      <div class="stage">
+      <div class="stage" id="stage">
         <div class="stage-lines" aria-hidden="true"></div>
         {% if authenticated %}
         <button id="trigger" class="trigger" type="button" disabled>
           <span class="trigger-cap"><span id="trigger-label">Не нажимать</span></span>
         </button>
+        <div id="choices" class="choices" role="group" aria-label="Выбери кнопку" hidden></div>
         {% else %}
         <div class="trigger trigger--display" aria-hidden="true">
           <span class="trigger-cap"></span>
         </div>
         {% endif %}
-        <div class="particles" aria-hidden="true"></div>
       </div>
+
+      {% if authenticated %}
+      <div class="ending-photo" id="ending-photo" hidden>
+        <img src="{{ url_for('static', filename='easter-egg.jpg') }}" alt="Четыре человека у стены с граффити" width="1280" height="576" loading="lazy" decoding="async">
+      </div>
+      {% endif %}
 
       <div class="console-footer">
         {% if authenticated %}
-        <p class="challenge" id="challenge" role="status" hidden></p>
         <p class="error" id="error" role="alert" hidden></p>
         <button id="restart" class="action" type="button" hidden>Начать заново</button>
+        <a class="ending-link" id="ending-link" href="https://danisaev.github.io/" hidden>вернуться к визитке</a>
         <noscript><p>Для игры включи JavaScript.</p></noscript>
         {% elif login_available %}
         <a class="action login" href="{{ url_for('login') }}">Войти через Яндекс ID <span aria-hidden="true">↗</span></a>

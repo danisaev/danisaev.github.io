@@ -2,48 +2,107 @@
 
 const game = document.querySelector("#game");
 const message = document.querySelector("#message");
+const topbar = document.querySelector(".topbar");
+const stage = document.querySelector("#stage");
 const trigger = document.querySelector("#trigger");
 const label = document.querySelector("#trigger-label");
-const progress = document.querySelector("#progress");
-const progressValue = document.querySelector("#progress-value");
-const challenge = document.querySelector("#challenge");
+const choices = document.querySelector("#choices");
 const error = document.querySelector("#error");
 const restart = document.querySelector("#restart");
+const endingPhoto = document.querySelector("#ending-photo");
+const endingLink = document.querySelector("#ending-link");
 
 let state;
 let busy = false;
+let stepClicks = 0;
+let dismissedChoiceCount = 0;
+
+function choiceSlot(choice) {
+  const colors = { red: "красная", green: "зелёная", blue: "синяя", yellow: "жёлтая" };
+  const slot = document.createElement("div");
+  slot.className = "choice-slot";
+  slot.dataset.position = choice.position;
+  slot.dataset.row = choice.row ?? 1;
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "trigger choice-trigger";
+  button.dataset.color = choice.color;
+  if (choice.grows) button.dataset.grows = "true";
+  button.setAttribute("aria-label", `${choice.label} (${colors[choice.color]})`);
+
+  const cap = document.createElement("span");
+  cap.className = "trigger-cap";
+  cap.textContent = choice.label;
+  button.append(cap);
+  slot.append(button);
+
+  button.addEventListener("click", () => {
+    if (busy) return;
+    stepClicks++;
+    if (choice.dismiss) {
+      button.remove();
+      dismissedChoiceCount++;
+      choices.style.setProperty("--dismissed-count", String(dismissedChoiceCount));
+      choices.querySelector("[data-grows]")?.focus({ preventScroll: true });
+      return;
+    }
+    if (!choice.feedback) {
+      press(choice.id ?? choice.color);
+      return;
+    }
+    if (choice.feedback_target === "message") {
+      message.textContent = choice.feedback;
+      return;
+    }
+
+    const feedback = document.createElement("span");
+    feedback.className = "choice-feedback";
+    feedback.tabIndex = -1;
+    feedback.textContent = choice.feedback;
+    slot.replaceChildren(feedback);
+    feedback.focus({ preventScroll: true });
+  });
+
+  return slot;
+}
 
 function render(next) {
   state = next;
+  stepClicks = 0;
   message.textContent = state.message;
+  message.classList.toggle("message--multiline", state.message.includes("\n"));
+  topbar.hidden = state.complete;
+  stage.hidden = state.complete;
+  endingPhoto.hidden = !state.complete;
+  endingLink.hidden = !state.complete;
+  restart.hidden = true;
   label.textContent = state.button.label;
-  if (state.button.label === "•") trigger.setAttribute("aria-label", "Нажать");
+  if (!state.button.label) trigger.setAttribute("aria-label", "Нажать");
   else trigger.removeAttribute("aria-label");
   trigger.dataset.color = state.button.color;
   trigger.dataset.position = state.button.position;
   trigger.dataset.size = state.button.size;
-  if (state.effect) game.dataset.effect = state.effect;
-  else delete game.dataset.effect;
 
-  progress.max = state.total_steps;
-  progress.value = state.step;
-  progressValue.textContent = `${String(state.step).padStart(3, "0")} / ${state.total_steps}`;
-  if (state.challenge) {
-    const { red_presses, target, status } = state.challenge;
-    challenge.textContent = status === "reset"
-      ? "Счётчик красных нажатий сброшен"
-      : `Красные нажатия · ${red_presses} / ${target}`;
-  }
-  challenge.hidden = !state.challenge;
-  restart.hidden = !state.complete;
+  trigger.hidden = Boolean(state.choices);
+  choices.hidden = !state.choices;
+  const options = state.choices ?? [];
+  choices.classList.toggle(
+    "choices--pair",
+    options.length === 2 && options.every((choice) => choice.position !== "center"),
+  );
+  choices.classList.toggle("choices--two-rows", options.some((choice) => choice.row === 2));
+  dismissedChoiceCount = 0;
+  choices.style.removeProperty("--dismissed-count");
+  choices.replaceChildren(...options.map(choiceSlot));
 }
 
 async function update(url, options) {
   if (busy) return;
 
   busy = true;
-  trigger.setAttribute("aria-disabled", "true");
-  restart.setAttribute("aria-disabled", "true");
+  const controls = [trigger, restart, ...choices.querySelectorAll("button")];
+  for (const control of controls) control.setAttribute("aria-disabled", "true");
   error.hidden = true;
 
   let focusTarget;
@@ -69,32 +128,40 @@ async function update(url, options) {
     }
 
     const restarting = !restart.hidden && next.step === 0;
+    const leavingChoices = state?.choices && !next.choices;
     render(next);
-    if (restarting) focusTarget = trigger;
-    if (next.complete) focusTarget = restart;
+    if (next.complete) focusTarget = endingLink;
+    else if (next.choices) focusTarget = choices.querySelector("button");
+    else if (restarting || leavingChoices) focusTarget = trigger;
   } catch {
     error.textContent = "Кнопка потеряла связь. Попробуй ещё раз.";
     error.hidden = false;
   } finally {
     busy = false;
     trigger.disabled = state?.button.enabled === false;
-    trigger.removeAttribute("aria-disabled");
-    restart.removeAttribute("aria-disabled");
+    for (const control of controls) control.removeAttribute("aria-disabled");
     focusTarget?.focus({ preventScroll: true });
   }
 }
 
+function press(choice) {
+  update(game.dataset.press, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ progress_token: state.progress_token, choice, step_clicks: stepClicks }),
+  });
+}
+
 trigger.addEventListener("click", () => {
+  if (busy) return;
   if (!state) {
     update(game.dataset.start);
     return;
   }
-  if (state.complete) return;
-  update(game.dataset.press, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ progress_token: state.progress_token }),
-  });
+  if (!state.complete && !state.choices) {
+    stepClicks++;
+    press();
+  }
 });
 
 restart.addEventListener("click", () => update(game.dataset.start));
